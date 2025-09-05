@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Monopolia — Магазин скінів (шаблон)</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <h1 id="brand">Monopolia — Shop</h1>
+    <nav>
+      <button id="btn-shop">Магазин</button>
+      <button id="btn-cases">Кейси</button>
+      <button id="btn-custom">Кастомізація</button>
+      <button id="btn-account">Акаунт</button>
+    </nav>
+  </header>
+
+  <main id="main">
+    <!-- SHOP -->
+    <section id="shop" class="page">
+      <div class="toolbar">
+        <input id="search" placeholder="Пошук скіна..." />
+        <div class="balance">Баланс: <span id="balance">1000</span> ₴</div>
+      </div>
+      <div id="items" class="grid"></div>
+    </section>
+
+    <!-- CASES -->
+    <section id="cases" class="page hidden">
+      <h2>Кейси</h2>
+      <div class="cases-grid" id="cases-list"></div>
+      <div id="case-result" class="hidden">
+        <h3>Випало:</h3>
+        <div id="prize"></div>
+        <button id="close-prize">Закрити</button>
+      </div>
+    </section>
+
+    <!-- CUSTOMIZATION -->
+    <section id="custom" class="page hidden">
+      <h2>Кастомізація поля і фішок</h2>
+      <div class="custom-row">
+        <label>Фон поля (URL картинки):</label>
+        <input id="field-url" placeholder="Заміни сюди URL або залиш локально" />
+      </div>
+      <div class="custom-row">
+        <label>Фішка (колір або URL):</label>
+        <input id="piece-url" placeholder="Наприклад 'red' або URL" />
+      </div>
+      <button id="apply-custom">Застосувати</button>
+
+      <h3>Попередній перегляд</h3>
+      <div id="preview" class="preview">
+        <div id="board" class="board">Поле</div>
+        <div id="piece" class="piece">Фішка</div>
+      </div>
+    </section>
+
+    <!-- ACCOUNT -->
+    <section id="account" class="page hidden">
+      <h2>Акаунт</h2>
+      <div class="account-row">
+        <label>Нікнейм</label>
+        <input id="nick" />
+      </div>
+      <div class="account-row">
+        <label>Електронна пошта</label>
+        <input id="email" />
+      </div>
+      <button id="save-account">Зберегти 
+акаунт</button>
+
+<div class="account-row">
+  <button id="export-account">Експортувати акаунт</button>
+  <input type="file" id="import-file" style="display:none" />
+  <button id="import-account">Імпортувати акаунт</button>
+</div>
+
+      <h3>Мої скіни</h3>
+      <div id="my-items" class="grid"></div>
+    </section>
+  </main>
+
+  <template id="item-tpl">
+    <div class="card">
+      <img class="thumb" src="" alt="skin" />
+      <h4 class="title"></h4>
+      <div class="price"></div>
+      <div class="actions">
+        <button class="buy">Купити</button>
+        <button class="preview-btn">Подивитись</button>
+      </div>
+    </div>
+  </template>
+
+  <script src="app.js"></script>
+</body>
+</html>
+
+
+
+
+
+/* CHANGE HERE: загальний стиль та кольори */
+:root{
+  --bg:#0e0f13;
+  --card:#141518;
+  --accent:#ffd166;
+  --text:#e6e6e6;
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0; font-family:Inter, Roboto, Arial; background:var(--bg); color:var(--text);
+  -webkit-font-smoothing:antialiased;
+}
+
+.topbar{
+  display:flex; justify-content:space-between; align-items:center; padding:12px 18px;
+  background:linear-gradient(90deg,#0b0c0f, #0f1318);
+  border-bottom:1px solid rgba(255,255,255,0.04);
+}
+.topbar h1{margin:0;font-size:18px}
+.topbar nav button{
+  margin-left:8px; padding:8px 12px; border-radius:8px; border:none; background:transparent; color:var(--text);
+}
+main{padding:18px; max-width:1100px; margin:0 auto}
+
+.toolbar{display:flex; justify-content:space-between; align-items:center; margin-bottom:12px}
+.toolbar input{padding:10px; border-radius:8px; border:1px solid rgba(255,255,255,0.06); width:60%;}
+.balance{font-weight:600}
+
+.grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:12px}
+.card{background:var(--card); padding:10px; border-radius:10px; text-align:center; box-shadow: 0 6px 18px rgba(0,0,0,0.6);}
+.thumb{width:100%; height:110px; object-fit:cover; border-radius:8px}
+.title{margin:8px 0 4px 0; font-size:14px}
+.price{color:var(--accent); font-weight:700; margin-bottom:8px}
+.actions button{margin:4px; padding:6px 8px; border-radius:6px; border:none; cursor:pointer}
+.hidden{display:none}
+
+.cases-grid{display:flex; gap:12px}
+.cases-grid .case{background:var(--card); padding:12px; border-radius:10px; cursor:pointer}
+
+.preview{display:flex; gap:12px; align-items:center}
+.board{width:260px; height:140px; border-radius:8px; display:flex; align-items:center; justify-content:center; background:#111}
+.piece{width:60px; height:60px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:#777}
+
+.account-row{margin-bottom:10px}
+
+
+
+
+
+
+
+/* Simple shop + cases + local "account" storage */
+/* CHANGE HERE: itemsList and casesList to add your own skins/cases */
+const itemsList = [
+  { id:'s1', title:'Поле «Ніч»', price:200, img:'https://picsum.photos/seed/field1/400/300' },
+  { id:'s2', title:'Кубик «Метал»', price:150, img:'https://picsum.photos/seed/dice1/400/300' },
+  { id:'s3', title:'Скін «Неон»', price:300, img:'https://picsum.photos/seed/skin1/400/300' },
+  { id:'s4', title:'Скін «Камуфляж»', price:120, img:'https://picsum.photos/seed/skin2/400/300' }
+];
+
+const casesList = [
+  { id:'c1', title:'Кейс базовий', cost:100, pool:['s2','s4'] },
+  { id:'c2', title:'Кейс епік', cost:400, pool:['s1','s3','s2'] }
+];
+
+/* --- app state --- */
+let state = {
+  balance: Number(localStorage.getItem('balance')) || 1000,
+  account: JSON.parse(localStorage.getItem('account')||'{}'),
+  owned: JSON.parse(localStorage.getItem('owned')||'[]')
+};
+
+/* --- helpers --- */
+const $ = sel => document.querySelector(sel);
+const $$ = sel => document.querySelectorAll(sel);
+
+function saveState(){
+  localStorage.setItem('balance', state.balance);
+  localStorage.setItem('account', JSON.stringify(state.account));
+  localStorage.setItem('owned', JSON.stringify(state.owned));
+}
+
+/* --- render shop items --- */
+function renderShop(filter=''){
+  const container = $('#items');
+  container.innerHTML='';
+  const tpl = document.querySelector('#item-tpl');
+  const list = itemsList.filter(it => it.title.toLowerCase().includes(filter.toLowerCase()));
+  list.forEach(it=>{
+    const node = tpl.content.cloneNode(true);
+    node.querySelector('.thumb').src = it.img;
+    node.querySelector('.title').textContent = it.title;
+    node.querySelector('.price').textContent = it.price + ' ₴';
+    node.querySelector('.buy').addEventListener('click', ()=> buyItem(it.id));
+    node.querySelector('.preview-btn').addEventListener('click', ()=> previewItem(it));
+    container.appendChild(node);
+  });
+}
+
+/* --- buy logic (simulated) --- */
+function buyItem(id){
+  const item = itemsList.find(i=>i.id===id);
+  if(!item) return alert('Помилка товару');
+  if(state.balance < item.price) return alert('Недостатньо балансу');
+  state.balance -= item.price;
+  state.owned.push(id);
+  saveState();
+  refreshUI();
+  alert('Купівля успішна: '+item.title);
+}
+
+/* --- preview --- */
+function previewItem(it){
+  alert(`Preview:\n${it.title}\nЦіна: ${it.price}`);
+}
+
+/* --- cases --- */
+function renderCases(){
+  const c = $('#cases-list'); c.innerHTML='';
+  casesList.forEach(caseItem=>{
+    const el = document.createElement('div');
+    el.className='case';
+    el.innerHTML = `<strong>${caseItem.title}</strong><div>Вартість: ${caseItem.cost} ₴</div>`;
+    el.addEventListener('click', ()=> openCase(caseItem.id));
+    c.appendChild(el);
+  });
+}
+
+function openCase(caseId){
+  const c = casesList.find(x=>x.id===caseId);
+  if(!c) return;
+  if(state.balance < c.cost) return alert('Недостатньо балансу');
+  state.balance -= c.cost;
+  // простий рандом з пулу
+  const prizeId = c.pool[Math.floor(Math.random()*c.pool.length)];
+  state.owned.push(prizeId);
+  saveState();
+  refreshUI();
+  $('#case-result').classList.remove('hidden');
+  $('#prize').innerHTML = `<img src="${itemsList.find(i=>i.id===prizeId).img}" style="width:160px;border-radius:8px"/> <div>${itemsList.find(i=>i.id===prizeId).title}</div>`;
+}
+
+/* --- customization --- */
+function applyCustom(){
+  const field = $('#field-url').value.trim();
+  const piece = $('#piece-url').value.trim();
+  const board = $('#board');
+  const pieceEl = $('#piece');
+
+  if(field){
+    if(field.startsWith('http')) board.style.backgroundImage = `url('${field}')`;
+    else board.style.background = field;
+  }
+  if(piece){
+    if(piece.startsWith('http')) pieceEl.style.backgroundImage = `url('${piece}')`, pieceEl.style.backgroundSize='cover';
+    else pieceEl.style.background = piece;
+  }
+  // save to localStorage
+  localStorage.setItem('custom_field', field);
+  localStorage.setItem('custom_piece', piece);
+}
+
+/* --- account --- */
+function loadAccount(){
+  const a = state.account || {};
+  $('#nick').value = a.nick || '';
+  $('#email').value = a.email || '';
+  renderOwned();
+}
+
+function saveAccount(){
+  state.account.nick = $('#nick').value;
+  state.account.email = $('#email').value;
+  saveState();
+  alert('Акаунт збережено');
+}
+
+function renderOwned(){
+  const container = $('#my-items'); container.innerHTML='';
+  if(state.owned.length===0) container.innerHTML='<div>Немає скінів</div>';
+  state.owned.forEach(id=>{
+    const it = itemsList.find(x=>x.id===id);
+    if(!it) return;
+    const el = document.createElement('div');
+    el.className='card';
+    el.innerHTML = `<img class="thumb" src="${it.img}" /><h4 class="title">${it.title}</h4>`;
+    container.appendChild(el);
+  });
+}
+
+/* --- UI and routing --- */
+function showPage(id){
+  $$('.page').forEach(p=>p.classList.add('hidden'));
+  $('#'+id).classList.remove('hidden');
+}
+
+function refreshUI(){
+  $('#balance').textContent = state.balance;
+  renderShop($('#search').value);
+  renderOwned();
+}
+
+/* --- init --- */
+document.addEventListener('DOMContentLoaded', ()=>{
+
+// --- export/import ---
+$('#export-account').addEventListener('click', ()=>{
+  const data = {
+    balance: state.balance,
+    account: state.account,
+    owned: state.owned,
+    custom_field: localStorage.getItem('custom_field'),
+    custom_piece: localStorage.getItem('custom_piece')
+  };
+  const blob = new Blob([JSON.stringify(data,null,2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'account.json';
+  a.click();
+});
+
+$('#import-account').addEventListener('click', ()=> $('#import-file').click());
+$('#import-file').addEventListener('change', e=>{
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ev=>{
+    try{
+      const data = JSON.parse(ev.target.result);
+      state.balance = data.balance||1000;
+      state.account = data.account||{};
+      state.owned = data.owned||[];
+      if(data.custom_field) localStorage.setItem('custom_field', data.custom_field);
+      if(data.custom_piece) localStorage.setItem('custom_piece', data.custom_piece);
+      saveState();
+      refreshUI();
+      alert('Акаунт імпортовано!');
+    }catch(err){
+      alert('Помилка імпорту');
+    }
+  };
+  reader.readAsText(file);
+});
+
+  // wire nav
+  $('#btn-shop').addEventListener('click', ()=> showPage('shop'));
+  $('#btn-cases').addEventListener('click', ()=> { showPage('cases'); renderCases(); });
+  $('#btn-custom').addEventListener('click', ()=> { showPage('custom'); });
+  $('#btn-account').addEventListener('click', ()=> { showPage('account'); loadAccount(); });
+
+  $('#search').addEventListener('input', (e)=> renderShop(e.target.value));
+  $('#save-account').addEventListener('click', saveAccount);
+  $('#apply-custom').addEventListener('click', applyCustom);
+  $('#close-prize').addEventListener('click', ()=> $('#case-result').classList.add('hidden'));
+
+  // load saved custom
+  const f = localStorage.getItem('custom_field') || '';
+  const p = localStorage.getItem('custom_piece') || '';
+  if(f) $('#field-url').value = f;
+  if(p) $('#piece-url').value = p;
+  if(f || p) applyCustom();
+
+  renderShop();
+  refreshUI();
+});
+
+
+
+
+До
+
+
+
+
+
+
+<div class="account-row">
+  <button id="export-account">Експортувати акаунт</button>
+  <input type="file" id="import-file" style="display:none" />
+  <button id="import-account">Імпортувати акаунт</button>
+</div>
+
+
+
+
+// --- export/import ---
+$('#export-account').addEventListener('click', ()=>{
+  const data = {
+    balance: state.balance,
+    account: state.account,
+    owned: state.owned,
+    custom_field: localStorage.getItem('custom_field'),
+    custom_piece: localStorage.getItem('custom_piece')
+  };
+  const blob = new Blob([JSON.stringify(data,null,2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'account.json';
+  a.click();
+});
+
+$('#import-account').addEventListener('click', ()=> $('#import-file').click());
+$('#import-file').addEventListener('change', e=>{
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ev=>{
+    try{
+      const data = JSON.parse(ev.target.result);
+      state.balance = data.balance||1000;
+      state.account = data.account||{};
+      state.owned = data.owned||[];
+      if(data.custom_field) localStorage.setItem('custom_field', data.custom_field);
+      if(data.custom_piece) localStorage.setItem('custom_piece', data.custom_piece);
+      saveState();
+      refreshUI();
+      alert('Акаунт імпортовано!');
+    }catch(err){
+      alert('Помилка імпорту');
+    }
+  };
+  reader.readAsText(file);
+});
+
+
